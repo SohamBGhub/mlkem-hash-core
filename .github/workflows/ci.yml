@@ -3,7 +3,8 @@ name: ci
 on: [push, pull_request]
 
 jobs:
-  verify:
+  simulate:
+    name: lint, simulation (Icarus), functional coverage, mutation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,7 +13,41 @@ jobs:
         run: |
           verilator --lint-only -Wall -Wno-DECLFILENAME --top-module mlkem_hash rtl/keccak_round.v rtl/mlkem_hash.v
           verilator --lint-only -Wall -Wno-DECLFILENAME --top-module keccak_f1600 rtl/keccak_round.v rtl/keccak_f1600.v
-      - name: cocotb tests
-        run: bash scripts/run_tests.sh
+      - name: cocotb tests + functional coverage (Icarus)
+        run: bash scripts/run_tests.sh icarus
       - name: Mutation tests
         run: bash scripts/mutation_test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: functional-coverage
+          path: tb/functional_coverage.txt
+
+  code-coverage:
+    name: simulation (Verilator) + line/toggle coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - name: Code coverage (fails below 100%)
+        run: bash scripts/coverage.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: code-coverage
+          path: build/coverage/
+
+  formal:
+    name: formal (${{ matrix.task }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [bmc, prove, cover]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - name: SymbiYosys ${{ matrix.task }}
+        working-directory: formal
+        run: sby -f mlkem_hash.sby ${{ matrix.task }}

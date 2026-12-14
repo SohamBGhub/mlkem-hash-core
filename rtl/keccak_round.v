@@ -29,7 +29,13 @@ module keccak_round (
     wire [63:0] at [0:24];   // after theta
     wire [63:0] b  [0:24];   // after rho + pi
     wire [63:0] x  [0:24];   // after chi
+
+    // Code-coverage waiver: by FIPS 202 only bits 0, 1, 3, 7, 15, 31 and 63
+    // of a round constant can ever be 1, so the other 57 bits of rc never
+    // toggle. Every one of the 24 constants is still exercised.
+    /* verilator coverage_off */
     reg  [63:0] rc;
+    /* verilator coverage_on */
 
     genvar i;
     generate
@@ -104,7 +110,11 @@ module keccak_round (
             5'd21: rc = 64'h8000000000008080;
             5'd22: rc = 64'h0000000080000001;
             5'd23: rc = 64'h8000000080008008;
+            // round_idx 24..31 never occurs (formal property F7 proves
+            // round_idx <= 23), so this line is waived from code coverage
+            /* verilator coverage_off */
             default: rc = 64'h0;
+            /* verilator coverage_on */
         endcase
     end
 

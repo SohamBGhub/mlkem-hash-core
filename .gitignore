@@ -2,6 +2,10 @@ build/
 tb/sim_build/
 tb/results.xml
 tb/run_*.log
+tb/coverage.dat
+tb/functional_coverage.txt
 tb/*.vcd
 tb/*.fst
+formal/mlkem_hash/
+formal/mlkem_hash_*/
 __pycache__/

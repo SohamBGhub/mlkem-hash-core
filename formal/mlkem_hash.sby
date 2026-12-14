@@ -1,0 +1,33 @@
+# SymbiYosys formal verification of mlkem_hash control logic and interfaces.
+#   bmc   : no property can fail within 60 cycles of reset
+#   prove : k-induction, properties hold in every reachable state (unbounded)
+#   cover : every cover statement is reachable (properties are not vacuous)
+# Run from this directory:  sby -f mlkem_hash.sby
+
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc:   mode bmc
+bmc:   depth 60
+prove: mode prove
+prove: depth 30
+cover: mode cover
+cover: depth 90
+multiclock off
+
+[engines]
+bmc:   smtbmc boolector
+prove: smtbmc boolector
+cover: smtbmc boolector
+
+[script]
+read_verilog -formal keccak_round_abstract.v
+read_verilog -formal -sv mlkem_hash.v
+prep -top mlkem_hash
+
+[files]
+keccak_round_abstract.v
+../rtl/mlkem_hash.v

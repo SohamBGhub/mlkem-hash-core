@@ -26,5 +26,8 @@ mutate "s/5'd9;  suffix/5'd17; suffix/"      mlkem_hash.v   "SHA3-512 rate 72 ->
 mutate "s/(n >= 4'd8)/(n >= 4'd7)/"          mlkem_hash.v   "byte mask off by one"
 mutate "s/64'h8000000080008008;/64'h0;/"     keccak_round.v "last round constant corrupted"
 mutate "s/6'd14, 6'd56/6'd56, 6'd14/"        keccak_round.v "two rho offsets swapped"
+mutate "s/(in_nbytes > 4'd8) ? 4'd8 : in_nbytes/in_nbytes/" mlkem_hash.v "in_nbytes clamp removed"
+mutate "s/out_words + 14'd1/out_words + 14'd2/" mlkem_hash.v "output word counter steps by 2"
+mutate "s/out_bytes + 17'd8 >= len_ext/out_bytes + 17'd16 >= len_ext/" mlkem_hash.v "out_last one word early"
 
 exit $missed
