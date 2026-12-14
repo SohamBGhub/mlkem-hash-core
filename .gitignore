@@ -1,0 +1,7 @@
+build/
+tb/sim_build/
+tb/results.xml
+tb/run_*.log
+tb/*.vcd
+tb/*.fst
+__pycache__/

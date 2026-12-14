@@ -1,0 +1,18 @@
+name: ci
+
+on: [push, pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YosysHQ/setup-oss-cad-suite@v3
+      - name: Lint
+        run: |
+          verilator --lint-only -Wall -Wno-DECLFILENAME --top-module mlkem_hash rtl/keccak_round.v rtl/mlkem_hash.v
+          verilator --lint-only -Wall -Wno-DECLFILENAME --top-module keccak_f1600 rtl/keccak_round.v rtl/keccak_f1600.v
+      - name: cocotb tests
+        run: bash scripts/run_tests.sh
+      - name: Mutation tests
+        run: bash scripts/mutation_test.sh
