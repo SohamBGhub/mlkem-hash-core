@@ -168,12 +168,3 @@ Reports land in `tb/functional_coverage.txt` and `build/coverage/`. Lint,
 both simulators, functional and code coverage, all three formal tasks and
 mutation testing run in GitHub Actions on every push; the coverage reports
 are uploaded as build artifacts.
-
-## History
-
-This began as a Digital System Design course project. In the original version
-the Keccak permutation computed theta over rows instead of columns, so every
-digest was wrong, and the testbench still passed because its expected values
-had been copied from the design's own output. This version is a full rewrite
-that fixes the core, adds correct SHA-3/SHAKE padding and the SHAKE256 mode
-that ML-KEM needs, and verifies everything against an independent reference.
